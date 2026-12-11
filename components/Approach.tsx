@@ -4,7 +4,7 @@ import { Em, Eyebrow } from "./ui";
 const habits = [
   {
     title: "Learn by building",
-    body: "Every new idea gets a prototype. Right now that means machine learning — from small models to turning dance into art.",
+    body: "Every new idea gets a prototype. Right now that means machine learning - from small models to turning dance into art.",
     bg: "bg-card-1",
   },
   {
