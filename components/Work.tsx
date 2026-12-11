@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { projects } from "@/data/projects";
 import { Reveal } from "./Reveal";
@@ -117,6 +118,31 @@ export function Work() {
                     </span>
                   ))}
                 </div>
+                {current.links && current.links.length > 0 && (
+                  <div className="flex flex-wrap gap-2.5">
+                    {current.links.map((l) => (
+                      <a
+                        key={l.href}
+                        href={l.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 py-2.5 font-mono text-[13px] text-inverse transition-transform duration-300 hover:-translate-y-0.5"
+                      >
+                        {l.label}
+                        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                          <path d="M7 17L17 7M8 7h9v9" />
+                        </svg>
+                        <span className="sr-only">(opens in a new tab)</span>
+                      </a>
+                    ))}
+                  </div>
+                )}
+                {!current.links?.length && current.linkNote && (
+                  <span className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-dashed border-line px-4 py-2.5 font-mono text-[13px] text-muted">
+                    <span aria-hidden="true" className="size-1.5 rounded-full bg-muted" />
+                    {current.linkNote}
+                  </span>
+                )}
               </motion.div>
             </AnimatePresence>
 
@@ -153,22 +179,168 @@ export function Work() {
                 transition={{ duration: 0.3, ease }}
                 className="flex flex-col gap-4"
               >
-                <div className="overflow-hidden rounded-[14px] border border-ink/8 bg-surface shadow-[0_30px_60px_-40px_var(--c-shadow)]">
-                  <div className="flex items-center justify-between border-b border-line-soft px-4 py-3 text-muted">
-                    <span>~/projects/{current.file}</span>
-                    <span>{current.lang}</span>
-                  </div>
-                  <pre className="m-0 overflow-x-auto px-5 py-[22px] text-[13.5px] leading-[1.75] whitespace-pre-wrap text-ink">
-                    {current.snippet}
-                  </pre>
-                </div>
-                <span>fig. {num} — excerpt, simplified</span>
+                {current.images && current.images.length > 0 ? (
+                  <Gallery key={current.file} file={current.file} images={current.images} />
+                ) : (
+                  <>
+                    <div className="overflow-hidden rounded-[14px] border border-ink/8 bg-surface shadow-[0_30px_60px_-40px_var(--c-shadow)]">
+                      <div className="flex items-center justify-between border-b border-line-soft px-4 py-3 text-muted">
+                        <span>~/projects/{current.file}</span>
+                        <span>{current.lang}</span>
+                      </div>
+                      <pre className="m-0 overflow-x-auto px-5 py-[22px] text-[13.5px] leading-[1.75] whitespace-pre-wrap text-ink">
+                        {current.snippet}
+                      </pre>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span>fig. {num} — excerpt, simplified</span>
+                      <span className="inline-flex items-center gap-2 rounded-full bg-surface/70 px-3 py-1.5 text-ink">
+                        <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-ink" />
+                        display incoming
+                      </span>
+                    </div>
+                  </>
+                )}
               </motion.div>
             </AnimatePresence>
           </div>
         </div>
       </Reveal>
     </section>
+  );
+}
+
+function Gallery({ file, images }: { file: string; images: { src: string; alt: string }[] }) {
+  const [shown, setShown] = useState(0);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const img = images[shown];
+  const many = images.length > 1;
+  const step = (d: number) => setShown((s) => (s + d + images.length) % images.length);
+
+  const onDialogKey = (e: React.KeyboardEvent) => {
+    if (!many) return;
+    if (e.key === "ArrowRight") step(1);
+    if (e.key === "ArrowLeft") step(-1);
+  };
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div className="overflow-hidden rounded-[14px] border border-ink/8 bg-surface shadow-[0_30px_60px_-40px_var(--c-shadow)]">
+        <div className="flex items-center justify-between border-b border-line-soft px-4 py-3 text-muted">
+          <span>~/projects/{file.replace(/\.[^.]+$/, "")}/preview</span>
+          {images.length > 1 && (
+            <span>
+              {shown + 1} / {images.length}
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => dialogRef.current?.showModal()}
+          aria-label={`Enlarge screenshot: ${img.alt}`}
+          className="group relative block aspect-[40/21] w-full cursor-zoom-in bg-pill"
+        >
+          <span className="pointer-events-none absolute right-3 bottom-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-ink/80 px-3 py-1.5 text-inverse opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+            </svg>
+            enlarge
+          </span>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={img.src}
+              className="absolute inset-0"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25, ease }}
+            >
+              <Image
+                src={img.src}
+                alt={img.alt}
+                fill
+                sizes="(min-width: 1024px) 560px, 100vw"
+                className="object-cover object-top"
+              />
+            </motion.div>
+          </AnimatePresence>
+        </button>
+      </div>
+
+      <dialog
+        ref={dialogRef}
+        aria-label={`${file} screenshots`}
+        onKeyDown={onDialogKey}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dialogRef.current?.close();
+        }}
+        className="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+      >
+        <div className="flex w-[min(92vw,1400px)] flex-col gap-3 font-mono text-xs text-white/80">
+          <div className="flex items-center justify-between gap-4">
+            <span>{many ? `${shown + 1} / ${images.length}` : ""}</span>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => dialogRef.current?.close()}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white/10 px-4 text-white transition-colors hover:bg-white/20"
+            >
+              close <span className="text-white/50">esc</span>
+            </button>
+          </div>
+          <div className="relative overflow-hidden rounded-[14px] bg-black/40">
+            <Image
+              src={img.src}
+              alt={img.alt}
+              width={1600}
+              height={900}
+              sizes="92vw"
+              className="h-auto max-h-[78vh] w-full object-contain"
+            />
+            {many && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Previous screenshot"
+                  onClick={() => step(-1)}
+                  className="absolute top-1/2 left-3 inline-flex size-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
+                >
+                  <Chevron d="M15 18l-6-6 6-6" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next screenshot"
+                  onClick={() => step(1)}
+                  className="absolute top-1/2 right-3 inline-flex size-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
+                >
+                  <Chevron d="M9 18l6-6-6-6" />
+                </button>
+              </>
+            )}
+          </div>
+          <p className="m-0 text-white/70">{img.alt}</p>
+        </div>
+      </dialog>
+
+      {images.length > 1 && (
+        <div className="flex gap-2 overflow-x-auto">
+          {images.map((im, i) => (
+            <button
+              key={im.src}
+              type="button"
+              aria-label={`Show screenshot ${i + 1}: ${im.alt}`}
+              aria-pressed={i === shown}
+              onClick={() => setShown(i)}
+              className={`relative h-12 w-[76px] flex-none cursor-pointer overflow-hidden rounded-lg border-2 transition-opacity duration-200 ${
+                i === shown ? "border-ink opacity-100" : "border-transparent opacity-60 hover:opacity-100"
+              }`}
+            >
+              <Image src={im.src} alt="" fill sizes="76px" className="object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

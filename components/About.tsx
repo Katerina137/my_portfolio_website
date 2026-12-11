@@ -31,7 +31,7 @@ export function About() {
         <div className="flex max-w-[680px] flex-col gap-[18px] text-lg leading-[1.65] text-ink-2">
           <p className="m-0">
             I study Computer Science at Goldsmiths, where I focus on full-stack development and am growing into
-            machine learning — building products that look good, work well, and get a little smarter over time.
+            machine learning - building products that look good, work well and get a little smarter over time.
           </p>
           <p className="m-0">
             Outside the coursework I’m building StayPilot, a property management system, and my final-year project
