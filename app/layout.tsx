@@ -38,7 +38,7 @@ const personJsonLd = {
   jobTitle: "Full-Stack Developer",
   alumniOf: { "@type": "CollegeOrUniversity", name: "Goldsmiths, University of London" },
   address: { "@type": "PostalAddress", addressLocality: "London", addressCountry: "GB" },
-  sameAs: ["https://github.com/Katerina137", "https://www.linkedin.com/in/katerina-matthaiou"],
+  sameAs: ["https://github.com/Katerina137", "https://www.linkedin.com/in/katerina-matthaiou-38732a385"],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
